@@ -36,16 +36,37 @@ const ctx = new Context()
 try {
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
+  // 0.2.2 moved the tool executor out of the tools service; without it
+  // `assemble()` throws TOOL_EXECUTOR_UNAVAILABLE. Older hosts ship none.
+  try {
+    const executorModule = await import('@deepseek-ai/dsh-tool-executor-native')
+    const executorPlugin = executorModule.default ?? executorModule
+    if (executorPlugin !== undefined) await ctx.plugin(executorPlugin)
+  } catch { /* no separate executor on this host */ }
   await ctx.plugin(WebRuntime, { searchProvider: 'anysearch', fetchProvider: 'anysearch' })
   await ctx.plugin(Credentials)
   // DSH registers native search; AnySearch fills in fetch only when absent.
-  // The host signature grew over the preview: (ctx, maxResults, timeoutMs, fetchEnabled)
-  // became (ctx, maxResults, maxQueries, timeoutMs, fetchEnabled).
+  // The host signature grew twice over the preview:
+  //   (ctx, maxResults, timeoutMs, fetchEnabled)
+  //   (ctx, maxResults, maxQueries, timeoutMs, fetchEnabled)
+  //   (ctx, maxResults, maxQueries, summaryMaxChars, timeoutMs, fetchEnabled)  ← 0.2.2-rc.1+
+  // Branch on arity so one smoke script serves every release in the matrix.
   const maxQueries = webTools.WEB_SEARCH_MAX_QUERIES ?? 4
-  if (webTools.applyWebSearchTool.length >= 5) {
-    webTools.applyWebSearchTool(ctx, webTools.WEB_SEARCH_MAX_RESULTS, maxQueries, webTools.DEFAULT_WEB_TOOL_TIMEOUT_MS, false)
+  // `DEFAULT_WEB_TOOL_TIMEOUT_MS` stopped being a positive number in some
+  // prerelease hosts (defineTool rejects anything that is not finite and > 0),
+  // so the host's value is used when usable and a literal budget otherwise.
+  const toolTimeoutMs = Number.isFinite(webTools.DEFAULT_WEB_TOOL_TIMEOUT_MS) && webTools.DEFAULT_WEB_TOOL_TIMEOUT_MS > 0
+    ? webTools.DEFAULT_WEB_TOOL_TIMEOUT_MS
+    : 30_000
+  // Matches the host default for `searchSummaryMaxChars` (800).
+  const summaryMaxChars = 800
+  const arity = webTools.applyWebSearchTool.length
+  if (arity >= 6) {
+    webTools.applyWebSearchTool(ctx, webTools.WEB_SEARCH_MAX_RESULTS, maxQueries, summaryMaxChars, toolTimeoutMs, false)
+  } else if (arity === 5) {
+    webTools.applyWebSearchTool(ctx, webTools.WEB_SEARCH_MAX_RESULTS, maxQueries, toolTimeoutMs, false)
   } else {
-    webTools.applyWebSearchTool(ctx, webTools.WEB_SEARCH_MAX_RESULTS, webTools.DEFAULT_WEB_TOOL_TIMEOUT_MS, false)
+    webTools.applyWebSearchTool(ctx, webTools.WEB_SEARCH_MAX_RESULTS, toolTimeoutMs, false)
   }
   const fiber = await ctx.plugin(plugin, { baseURL: 'https://api.anysearch.test' })
   const assembly = await ctx.systemPrompt.assemble()
@@ -73,7 +94,7 @@ try {
   for (const name of ['web_fetch', 'anysearch_search', 'anysearch_capabilities', 'anysearch_batch_search']) assert.equal(ctx.tools.get(name), undefined)
   await assert.rejects(ctx.web.search({ query: 'disposed' }), { code: 'WEB_PROVIDER_CONFIGURED_MISSING' })
   // Also cover desktops which already provide native fetch.
-  webTools.applyWebFetchTool(ctx, webTools.DEFAULT_WEB_TOOL_TIMEOUT_MS, webTools.DEFAULT_FETCH_MAX_OUTPUT_CHARS)
+  webTools.applyWebFetchTool(ctx, toolTimeoutMs, webTools.DEFAULT_FETCH_MAX_OUTPUT_CHARS)
   const existing = ctx.tools.get('web_fetch')
   const second = await ctx.plugin(plugin, { baseURL: 'https://api.anysearch.test' })
   assert.equal(ctx.tools.get('web_fetch'), existing)
