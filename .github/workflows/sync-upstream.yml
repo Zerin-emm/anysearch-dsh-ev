@@ -74,8 +74,28 @@ jobs:
           fi
           VERSION="${TAG#v}"
           TARGET="${VERSION}-fork.1"
+          # A fork tag for this upstream version already exists: the version was
+          # followed before (a later `-fork.N` bump also lands here). Bumping again
+          # would recreate an existing tag and fail the whole scheduled sync, which
+          # is exactly what happened every day after 0.1.8-fork.2 shipped.
+          FOLLOWED=$(git tag --list "v${VERSION}-fork.*")
+          if [ -n "$FOLLOWED" ]; then
+            echo "already followed ${VERSION}: $(echo "$FOLLOWED" | tr '\n' ' ')"
+            echo "tag=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           CURRENT=$(node -p "require('./package.json').version")
-          if [ "$CURRENT" = "$TARGET" ]; then
+          CURRENT_BASE="${CURRENT%%-*}"
+          if [ "$CURRENT_BASE" = "$VERSION" ]; then
+            echo "package.json already tracks ${VERSION}"
+            echo "tag=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Never move the version backwards: an upstream tag that sorts below the
+          # base already pinned in package.json is not a new release.
+          NEWEST=$(printf '%s\n%s\n' "$CURRENT_BASE" "$VERSION" | sort -V | tail -n 1)
+          if [ "$NEWEST" = "$CURRENT_BASE" ]; then
+            echo "package.json (${CURRENT}) is ahead of upstream ${VERSION}; nothing to release"
             echo "tag=" >> "$GITHUB_OUTPUT"
             exit 0
           fi
