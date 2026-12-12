@@ -1,5 +1,11 @@
 # dsh-anysearch-ev
 
+> **⚠️ 已停止维护（2026-12）**
+>
+> 上游 [`@anysearch/anysearch-dsh`](https://github.com/anysearch-team/anysearch-dsh) 自 **0.1.9** 起已内置 API Key 设置卡片，本 fork 的改动不再是必需，且已落后于上游的客户端结构。
+>
+> **请改用官方插件**：`dsh plugin add @anysearch/anysearch-dsh`
+
 **简体中文** | [English](README.en.md)
 
 > 基于 [`@anysearch/anysearch-dsh`](https://github.com/anysearch-team/anysearch-dsh)（MIT）的独立插件：保留 AnySearch 的搜索/抓取能力，并**补上一个 API Key 设置卡片**，留空即使用匿名额度。
@@ -14,9 +20,9 @@
 | | 官方 `@anysearch/anysearch-dsh` | 本插件 |
 |---|---|---|
 | 搜索 / 抓取 / 垂直工具 | ✅ | ✅（同一套实现） |
-| API Key 设置界面 | ❌（只能改凭据文件） | ✅ 插件页卡片 |
+| API Key 设置界面 | ✅（0.1.9 起内置） | ✅ 插件页卡片 |
 | 从 GitHub 免构建安装 | ✅ | ✅（仓库自带 `lib/`） |
-| 版本号 | `0.1.8` | `0.1.8-fork.1`（跟随上游） |
+| 版本号 | `0.1.9` | `0.1.8-fork.2`（已停更，落后上游） |
 
 **两者是替换关系**：它们注册同一个 `web` provider（id `anysearch`）和同名工具，不能同时启用。安装本插件前请先卸载官方插件。
 
