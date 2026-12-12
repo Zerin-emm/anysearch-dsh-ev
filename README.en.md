@@ -1,5 +1,11 @@
 # dsh-anysearch-ev
 
+> **⚠️ Unmaintained (Dec 2026)**
+>
+> Upstream [`@anysearch/anysearch-dsh`](https://github.com/anysearch-team/anysearch-dsh) has shipped its own API key settings card since **0.1.9**. This fork is no longer necessary and sits behind upstream's client architecture.
+>
+> **Use the upstream plugin instead**: `dsh plugin add @anysearch/anysearch-dsh`
+
 **English** | [简体中文](README.md)
 
 > An independent DeepSeek Harness plugin built on [`@anysearch/anysearch-dsh`](https://github.com/anysearch-team/anysearch-dsh) (MIT): same AnySearch search/fetch providers, plus an in-UI **API key settings card**. Leave the field blank to use AnySearch's anonymous quota.
@@ -9,7 +15,7 @@
 | | Upstream | This fork |
 |---|---|---|
 | `web_search` / `web_fetch` / `anysearch_*` | ✅ | ✅ |
-| API key settings UI | ❌ (credentials file only) | ✅ card on the Plugins page |
+| API key settings UI | ✅ built in since 0.1.9 | ✅ card on the Plugins page (unmaintained) |
 | GitHub install without building | ✅ | ✅ (`lib/` is committed) |
 
 The two are **mutually exclusive**: both register the `web` provider id `anysearch` and the same tool names. Uninstall the upstream plugin first.
