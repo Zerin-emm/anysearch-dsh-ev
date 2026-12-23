@@ -1,10 +1,9 @@
 # dsh-anysearch-ev
 
-> **⚠️ 已停止维护（2026-12）**
+> [!WARNING]
+> **本仓库已废弃，请使用上游版本：[anysearch-team/anysearch-dsh](https://github.com/anysearch-team/anysearch-dsh)**
 >
-> 上游 [`@anysearch/anysearch-dsh`](https://github.com/anysearch-team/anysearch-dsh) 自 **0.1.9** 起已内置 API Key 设置卡片，本 fork 的改动不再是必需，且已落后于上游的客户端结构。
->
-> **请改用官方插件**：`dsh plugin add @anysearch/anysearch-dsh`
+> 上游自 0.1.9 起已内置 API Key 设置卡片，本 fork 的改动不再是必需，且已落后于上游的客户端结构。安装官方插件：`dsh plugin add @anysearch/anysearch-dsh`
 
 **简体中文** | [English](README.en.md)
 

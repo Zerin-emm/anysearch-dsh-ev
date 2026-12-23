@@ -1,10 +1,9 @@
 # dsh-anysearch-ev
 
-> **⚠️ Unmaintained (Dec 2026)**
+> [!WARNING]
+> **This repository is deprecated. Use the upstream version instead: [anysearch-team/anysearch-dsh](https://github.com/anysearch-team/anysearch-dsh)**
 >
-> Upstream [`@anysearch/anysearch-dsh`](https://github.com/anysearch-team/anysearch-dsh) has shipped its own API key settings card since **0.1.9**. This fork is no longer necessary and sits behind upstream's client architecture.
->
-> **Use the upstream plugin instead**: `dsh plugin add @anysearch/anysearch-dsh`
+> Upstream has shipped its own API key settings card since 0.1.9, so this fork's changes are no longer necessary and it sits behind upstream's client architecture. Install the upstream plugin: `dsh plugin add @anysearch/anysearch-dsh`
 
 **English** | [简体中文](README.md)
 
